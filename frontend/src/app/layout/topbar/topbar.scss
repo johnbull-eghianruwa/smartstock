@@ -63,10 +63,71 @@
 // ============================================
 
 .topbar__actions {
+    position: relative;
     display: flex;
     align-items: center;
     gap: $spacing-sm;
 }
+
+.topbar__dropdown {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    z-index: 200;
+    width: 240px;
+    padding: $spacing-sm;
+    background: $color-surface;
+    border: 1px solid $color-border;
+    border-radius: $radius-lg;
+    box-shadow: $shadow-md;
+}
+
+.topbar__dropdown-header {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+    padding: $spacing-sm;
+
+    strong {
+        color: $color-text-primary;
+        font-size: $font-size-sm;
+    }
+
+    span {
+        color: $color-text-secondary;
+        font-size: $font-size-xs;
+        overflow-wrap: anywhere;
+    }
+}
+
+.topbar__dropdown-divider {
+    height: 1px;
+    margin: $spacing-xs 0;
+    background: $color-border;
+}
+
+.topbar__dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+    padding: $spacing-sm;
+    border-radius: $radius-md;
+    color: $color-text-secondary;
+    font-size: $font-size-sm;
+    cursor: pointer;
+
+    mat-icon {
+        width: 20px;
+        height: 20px;
+        font-size: 20px;
+    }
+
+    &:hover {
+        background: $color-background;
+        color: $color-text-primary;
+    }
+}
+
 
 // ============================================
 // Action Buttons
@@ -145,6 +206,18 @@
 .topbar__user-role {
     font-size: $font-size-xs;
     color: $color-text-secondary;
+}
+.topbar__dropdown-logout {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    font-family: inherit;
+
+    &:hover {
+        background: $color-background;
+        color: #DC2626;
+    }
 }
 
 // ============================================

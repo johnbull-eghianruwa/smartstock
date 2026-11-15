@@ -7,7 +7,11 @@
 
     <!============== Navigation ==============>
     <nav class="sidebar__nav" aria-label="Main navigation">
-        <a class="sidebar__link" routerLink="/dashboard">
+       <a
+ 	 class="sidebar__link"
+ 	 routerLink="/dashboard"
+ 	 routerLinkActive="sidebar__link--active"
+ 	 ariaCurrentWhenActive="page">
             <mat-icon>dashboard</mat-icon>
             <span>Dashboard</span>
         </a>

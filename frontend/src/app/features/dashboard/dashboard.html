@@ -1,37 +1,51 @@
 
 <div class="dashboard">
-  <header class="dashboard-header">
+  <section class="dashboard__welcome">
     <div>
-      <h1>SmartStock</h1>
-      <p>Inventory Management Dashboard</p>
+      <h2>Dashboard Overview</h2>
+      <p>Welcome back! Here's what's happening with your store today.</p>
     </div>
+  </section>
 
-    <button type="button" (click)="logout()">
-      Logout
-    </button>
-  </header>
+  <section class="dashboard__stats">
+    <article class="stat-card">
+      <div class="stat-card__icon">
+        <mat-icon>inventory_2</mat-icon>
+      </div>
+      <div>
+        <p>Total Products</p>
+        <h3>{{ dashboardStats.totalProducts }}</h3>
+      </div>
+    </article>
 
-  <main class="dashboard-content">
-    <h2>Welcome, {{ currentUser?.name || 'User' }}!</h2>
-    <p>You are successfully logged in to SmartStock.</p>
+    <article class="stat-card">
+      <div class="stat-card__icon">
+        <mat-icon>shopping_cart</mat-icon>
+      </div>
+      <div>
+        <p>Total Orders</p>
+        <h3>{{ dashboardStats.totalOrders }}</h3>
+      </div>
+    </article>
 
-    <div class="user-card">
-      <h3>Your Account</h3>
+    <article class="stat-card">
+      <div class="stat-card__icon">
+        <mat-icon>payments</mat-icon>
+      </div>
+      <div>
+        <p>Total Revenue</p>
+        <h3>{{ dashboardStats.totalRevenue | currency:'EUR':'symbol':'1.2-2' }}</h3>
+      </div>
+    </article>
 
-      <p>
-        <strong>Name:</strong>
-        {{ currentUser?.name || 'Not available' }}
-      </p>
-
-      <p>
-        <strong>Email:</strong>
-        {{ currentUser?.email || 'Not available' }}
-      </p>
-
-      <p>
-        <strong>Role:</strong>
-        {{ currentUser?.role || 'Not available' }}
-      </p>
-    </div>
-  </main>
+    <article class="stat-card">
+      <div class="stat-card__icon">
+        <mat-icon>warning</mat-icon>
+      </div>
+      <div>
+        <p>Low Stock</p>
+        <h3>{{ dashboardStats.lowStock }}</h3>
+      </div>
+    </article>
+  </section>
 </div>

@@ -1,23 +1,23 @@
-<div class="app-shell">
 
-    <app-topbar
-        (menuToggle)="toggleSidebar()">
-    </app-topbar>
+<div class="app-shell">
+    <app-topbar (menuToggle)="toggleSidebar()"></app-topbar>
 
     <div class="app-body">
+        @if (sidebarOpen) {
+            <button
+                class="sidebar-overlay"
+                type="button"
+                aria-label="Close navigation menu"
+                (click)="closeSidebar()">
+            </button>
+        }
 
         <app-sidebar
             [class.sidebar--open]="sidebarOpen">
         </app-sidebar>
 
-        <main
-            class="main-content"
-            (click)="closeSidebar()">
-
+        <main class="main-content" (click)="closeSidebar()">
             <router-outlet></router-outlet>
-
         </main>
-
     </div>
-
 </div>

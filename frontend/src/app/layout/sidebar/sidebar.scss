@@ -81,6 +81,16 @@
     background: $color-background;
     color: $color-text-primary;
 }
+// Active navigation state
+.sidebar__link--active {
+    background: rgba(37, 99, 235, 0.1);
+    color: $color-primary;
+    font-weight: $font-weight-semibold;
+
+    mat-icon {
+        color: $color-primary;
+    }
+}
 
 // ============================================
 // Bottom Navigation
@@ -106,7 +116,7 @@
         transition: transform 0.25s ease;
     }
 
-    .sidebar.sidebar--open {
-        transform: translateX(0);
+    :host(.sidebar--open) .sidebar {
+   transform: translateX(0);
     }
 }

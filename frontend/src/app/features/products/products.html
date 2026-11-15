@@ -1,0 +1,120 @@
+
+<div class="products-page">
+
+    <!-- Page Header -->
+    <section class="products-page__header">
+        <div>
+            <h2>Products</h2>
+            <p>Manage your products, prices and stock levels.</p>
+        </div>
+
+        <button class="products-page__add-button" type="button">
+            <span>+</span>
+            Add Product
+        </button>
+    </section>
+
+    <!-- Product Summary -->
+    <section class="products-page__summary">
+        <div class="products-page__summary-card">
+            <span class="products-page__summary-label">
+                Total Products
+            </span>
+
+            <h3>{{ products.length }}</h3>
+        </div>
+    </section>
+
+    <!-- Loading State -->
+    @if (isLoading) {
+        <div class="products-page__message">
+            <p>Loading products...</p>
+        </div>
+    }
+
+    <!-- Error State -->
+    @if (!isLoading && errorMessage) {
+        <div class="products-page__error">
+            {{ errorMessage }}
+        </div>
+    }
+
+    <!-- Products Table -->
+    @if (!isLoading && !errorMessage && products.length > 0) {
+        <section class="products-page__table-container">
+
+            <table class="products-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>SKU</th>
+                        <th>Category</th>
+                        <th>Cost Price</th>
+                        <th>Selling Price</th>
+                        <th>Quantity</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @for (product of products; track product._id) {
+                        <tr>
+                            <td>
+                                <div class="products-table__product">
+                                    <strong>{{ product.name }}</strong>
+
+                                    @if (product.brand) {
+                                        <small>{{ product.brand }}</small>
+                                    }
+                                </div>
+                            </td>
+
+                            <td>{{ product.sku }}</td>
+
+                            <td>{{ product.category }}</td>
+
+                            <td>
+                                {{ product.costPrice | currency:'EUR':'symbol':'1.2-2' }}
+                            </td>
+
+                            <td>
+                                {{ product.sellingPrice | currency:'EUR':'symbol':'1.2-2' }}
+                            </td>
+
+                            <td>{{ product.quantity }} {{ product.unit }}</td>
+
+                            <td>
+                                <span
+                                    class="products-table__status"
+                                    [class.products-table__status--active]="product.status === 'active'"
+                                    [class.products-table__status--inactive]="product.status === 'inactive'">
+                                    {{ product.status }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <button
+                                    class="products-table__action"
+                                    type="button"
+                                    aria-label="Product actions">
+                                    ...
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+        </section>
+    }
+
+    <!-- Empty State -->
+    @if (!isLoading && !errorMessage && products.length === 0) {
+        <div class="products-page__empty">
+            <h3>No products found</h3>
+            <p>Your products will appear here once they have been added.</p>
+        </div>
+    }
+
+</div>

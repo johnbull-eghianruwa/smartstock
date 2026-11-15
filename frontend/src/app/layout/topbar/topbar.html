@@ -34,18 +34,56 @@
         </button>
 
 <!=============== User profile ==============>
+   	
+<button
+    class="topbar__profile"
+    type="button"
+    aria-label="User profile"
+    [attr.aria-expanded]="profileMenuOpen"
+    (click)="toggleProfileMenu()">
+
+    <span class="topbar__avatar">
+        {{ userInitials }}
+    </span>
+
+    <span class="topbar__user">
+    <span class="topbar__user-name">
+      {{ currentUser?.name || 'User' }}
+    </span>
+
+    <span class="topbar__user-role">
+      {{ currentUser?.role || 'Staff' }}
+    </span>
+    </span>
+
+    <mat-icon>expand_more</mat-icon>
+    </button>
+    @if (profileMenuOpen) {
+    <div class="topbar__dropdown">
+        <div class="topbar__dropdown-header">
+            <strong>{{ currentUser?.name || 'User' }}</strong>
+            <span>{{ currentUser?.email }}</span>
+        </div>
+
+        <div class="topbar__dropdown-divider"></div>
+
+        <div class="topbar__dropdown-item">
+            <mat-icon>person</mat-icon>
+            <span>My Profile</span>
+        </div>
+
+        <div class="topbar__dropdown-item">
+            <mat-icon>settings</mat-icon>
+            <span>Account Settings</span>
+        </div>
         <button
-            class="topbar__profile"
+            class="topbar__dropdown-item topbar__dropdown-logout"
             type="button"
-            aria-label="User profile">
-            <span class="topbar__avatar">
-                JB
-            </span>
-            <span class="topbar__user">
-                <span class="topbar__user-name">Johnbull</span>
-                <span class="topbar__user-role">Administrator</span>
-            </span>
-            <mat-icon>expand_more</mat-icon>
+            (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            <span>Logout</span>
         </button>
+  </div>
+}
     </div>
 </header>

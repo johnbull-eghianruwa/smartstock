@@ -1,20 +1,18 @@
-
-import { Component, inject } from '@angular/core';
-import { AuthService } from '../../core/services/auth.service';
+import { Component } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [],
+  imports: [MatIconModule, CurrencyPipe],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
 export class Dashboard {
-  private readonly authService = inject(AuthService);
-
-  currentUser = this.authService.getCurrentUser();
-
-  logout(): void {
-    this.authService.logout();
-    window.location.href = '/login';
-  }
+  dashboardStats = {
+    totalProducts: 0,
+    totalOrders: 0,
+    totalRevenue: 0,
+    lowStock: 0,
+  };
 }

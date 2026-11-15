@@ -1,35 +1,35 @@
 import { Router } from 'express';
 
 import {
-  register,
-  login,
-  getCurrentUser
+    register,
+    login,
+    getCurrentUser
 } from '../controllers/auth.controller.js';
 
 import { authenticateToken } from '../middleware/auth.middleware.js';
 
 import {
-  registerValidation,
-  loginValidation,
-  handleValidationErrors
+    registerValidation,
+    loginValidation,
+    handleValidationErrors
 } from '../validators/auth.validators.js';
 import { loginRateLimiter } from '../middleware/rate-limit.middleware.js';
 
 const router = Router();
 
 router.post(
-  '/register',
-  registerValidation,
-  handleValidationErrors,
-  register
+    '/register',
+    registerValidation,
+    handleValidationErrors,
+    register
 );
 
 router.post(
-  '/login',
-  loginRateLimiter,
-  loginValidation,
-  handleValidationErrors,
-  login
+    '/login',
+    loginRateLimiter,
+    loginValidation,
+    handleValidationErrors,
+    login
 );
 
 router.get('/me', authenticateToken, getCurrentUser);
