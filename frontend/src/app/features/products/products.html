@@ -1,4 +1,3 @@
-
 <div class="products-page">
 
     <!-- Page Header -->
@@ -8,10 +7,61 @@
             <p>Manage your products, prices and stock levels.</p>
         </div>
 
-        <button class="products-page__add-button" type="button">
+        <button
+            class="products-page__add-button"
+            type="button"
+            (click)="openAddProduct()">
             <span>+</span>
             Add Product
         </button>
+    </section>
+
+    <!-- Product Search and Filters -->
+    <section class="products-page__toolbar">
+
+        <div class="products-page__search">
+            <span class="products-page__search-icon">⌕</span>
+
+            <input
+                type="search"
+                placeholder="Search by product name, SKU, category or brand..."
+                [(ngModel)]="searchTerm"
+                (input)="onSearch()"
+                aria-label="Search products">
+        </div>
+
+        <div class="products-page__filter">
+            <label for="categoryFilter">Category</label>
+
+            <select
+                id="categoryFilter"
+                [(ngModel)]="categoryFilter"
+                (change)="onCategoryChange()">
+
+                <option value="all">All Categories</option>
+
+                @for (category of categories; track category) {
+                    <option [value]="category">
+                        {{ category }}
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="products-page__filter">
+            <label for="statusFilter">Status</label>
+
+            <select
+                id="statusFilter"
+                [(ngModel)]="statusFilter"
+                (change)="onStatusChange()">
+
+                <option value="all">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+            </select>
+        </div>
+
     </section>
 
     <!-- Product Summary -->
@@ -40,7 +90,7 @@
     }
 
     <!-- Products Table -->
-    @if (!isLoading && !errorMessage && products.length > 0) {
+    @if (!isLoading && !errorMessage && filteredProducts.length > 0) {
         <section class="products-page__table-container">
 
             <table class="products-table">
@@ -58,7 +108,7 @@
                 </thead>
 
                 <tbody>
-                    @for (product of products; track product._id) {
+                    @for (product of paginatedProducts; track product._id) {
                         <tr>
                             <td>
                                 <div class="products-table__product">
@@ -71,7 +121,6 @@
                             </td>
 
                             <td>{{ product.sku }}</td>
-
                             <td>{{ product.category }}</td>
 
                             <td>
@@ -82,7 +131,9 @@
                                 {{ product.sellingPrice | currency:'EUR':'symbol':'1.2-2' }}
                             </td>
 
-                            <td>{{ product.quantity }} {{ product.unit }}</td>
+                            <td>
+                                {{ product.quantity }} {{ product.unit }}
+                            </td>
 
                             <td>
                                 <span
@@ -93,13 +144,68 @@
                                 </span>
                             </td>
 
+                            <!-- Product Actions -->
                             <td>
-                                <button
-                                    class="products-table__action"
-                                    type="button"
-                                    aria-label="Product actions">
-                                    ...
-                                </button>
+                                <div class="products-table__actions">
+
+                                    <button
+                                        class="products-table__action"
+                                        type="button"
+                                        aria-label="Product actions"
+                                        [attr.aria-expanded]="openProductMenuId === product._id"
+                                        (click)="toggleProductMenu(product._id)">
+                                        ...
+                                    </button>
+
+                                    @if (openProductMenuId === product._id) {
+                                        <div
+                                            class="products-table__dropdown"
+                                            role="menu">
+
+                                            <button
+                                                class="products-table__dropdown-item"
+                                                type="button"
+                                                role="menuitem"
+                                                (click)="viewProduct(product)">
+                                                <span class="products-table__dropdown-icon">◉</span>
+                                                View Product
+                                            </button>
+
+                                            <button
+                                                class="products-table__dropdown-item"
+                                                type="button"
+                                                role="menuitem"
+                                                (click)="openEditProduct(product)">
+                                                <span class="products-table__dropdown-icon">✎</span>
+                                                Edit Product
+                                            </button>
+
+                                            <div class="products-table__dropdown-divider"></div>
+
+                                            @if (product.status === 'active') {
+                                                <button
+                                                    class="products-table__dropdown-item products-table__dropdown-item--danger"
+                                                    type="button"
+                                                    role="menuitem"
+                                                    (click)="openDeactivateConfirm(product)">
+                                                    <span class="products-table__dropdown-icon">⊗</span>
+                                                    Deactivate Product
+                                                </button>
+                                            } @else {
+                                                <button
+                                                    class="products-table__dropdown-item"
+                                                    type="button"
+                                                    role="menuitem"
+                                                    (click)="reactivateProduct(product); closeProductMenu()">
+                                                    <span class="products-table__dropdown-icon">✓</span>
+                                                    Reactivate Product
+                                                </button>
+                                            }
+
+                                        </div>
+                                    }
+
+                                </div>
                             </td>
                         </tr>
                     }
@@ -107,13 +213,295 @@
             </table>
 
         </section>
+
+        <!-- Pagination -->
+        <section class="products-page__pagination">
+
+            <div class="products-page__pagination-info">
+                <span>
+                    Showing {{ startItem }}–{{ endItem }}
+                    of {{ filteredProducts.length }} products
+                </span>
+            </div>
+
+            <div class="products-page__pagination-controls">
+
+                <label for="pageSize">Rows per page:</label>
+
+                <select
+                    id="pageSize"
+                    [(ngModel)]="pageSize"
+                    (change)="onPageSizeChange()">
+
+                    @for (size of pageSizeOptions; track size) {
+                        <option [ngValue]="size">
+                            {{ size }}
+                        </option>
+                    }
+                </select>
+
+                <span class="products-page__page-number">
+                    Page {{ currentPage }} of {{ totalPages }}
+                </span>
+
+                <button
+                    type="button"
+                    class="products-page__pagination-button"
+                    [disabled]="currentPage === 1"
+                    (click)="previousPage()">
+                    Previous
+                </button>
+
+                <button
+                    type="button"
+                    class="products-page__pagination-button"
+                    [disabled]="currentPage === totalPages"
+                    (click)="nextPage()">
+                    Next
+                </button>
+
+            </div>
+
+        </section>
     }
 
     <!-- Empty State -->
-    @if (!isLoading && !errorMessage && products.length === 0) {
+    @if (!isLoading && !errorMessage && filteredProducts.length === 0) {
         <div class="products-page__empty">
             <h3>No products found</h3>
             <p>Your products will appear here once they have been added.</p>
+        </div>
+    }
+
+    <!-- Add Product Modal -->
+    @if (showAddProduct) {
+        <div
+            class="products-page__modal-backdrop"
+            (click)="closeAddProduct()">
+
+            <div
+                class="products-page__modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="add-product-title"
+                (click)="$event.stopPropagation()">
+
+                <app-add-product
+                    (close)="closeAddProduct()"
+                    (productCreated)="handleProductCreated()">
+                </app-add-product>
+
+            </div>
+        </div>
+    }
+
+    <!-- Edit Product Modal -->
+    @if (showEditProduct && selectedProduct) {
+        <div
+            class="products-page__modal-backdrop"
+            (click)="closeEditProduct()">
+
+            <div
+                class="products-page__modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="edit-product-title"
+                (click)="$event.stopPropagation()">
+
+                <app-add-product
+                    [mode]="'edit'"
+                    [product]="selectedProduct"
+                    (close)="closeEditProduct()"
+                    (productCreated)="handleProductUpdated()">
+                </app-add-product>
+
+            </div>
+        </div>
+    }
+
+    <!-- View Product Modal -->
+    @if (showViewProduct && selectedProduct) {
+        <div
+            class="products-page__modal-backdrop"
+            (click)="closeViewProduct()">
+
+            <div
+                class="products-page__modal products-page__view-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="view-product-title"
+                (click)="$event.stopPropagation()">
+
+                <div class="products-page__view-header">
+                    <div>
+                        <h2 id="view-product-title">
+                            Product Details
+                        </h2>
+                        <p>View complete product information.</p>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="products-page__view-close"
+                        aria-label="Close product details"
+                        (click)="closeViewProduct()">
+                        ×
+                    </button>
+                </div>
+
+                <div class="products-page__view-content">
+
+                    <div class="products-page__view-product-name">
+                        <h3>{{ selectedProduct.name }}</h3>
+
+                        @if (selectedProduct.brand) {
+                            <p>{{ selectedProduct.brand }}</p>
+                        }
+                    </div>
+
+                    <div class="products-page__view-grid">
+
+                        <div class="products-page__view-field">
+                            <span>SKU</span>
+                            <strong>{{ selectedProduct.sku }}</strong>
+                        </div>
+
+                        <div class="products-page__view-field">
+                            <span>Barcode</span>
+                            <strong>{{ selectedProduct.barcode || 'Not provided' }}</strong>
+                        </div>
+
+                        <div class="products-page__view-field">
+                            <span>Category</span>
+                            <strong>{{ selectedProduct.category }}</strong>
+                        </div>
+
+                        <div class="products-page__view-field">
+                            <span>Unit</span>
+                            <strong>{{ selectedProduct.unit }}</strong>
+                        </div>
+
+                        <div class="products-page__view-field">
+                            <span>Cost Price</span>
+                            <strong>
+                                {{ selectedProduct.costPrice | currency:'EUR':'symbol':'1.2-2' }}
+                            </strong>
+                        </div>
+
+                        <div class="products-page__view-field">
+                            <span>Selling Price</span>
+                            <strong>
+                                {{ selectedProduct.sellingPrice | currency:'EUR':'symbol':'1.2-2' }}
+                            </strong>
+                        </div>
+
+                        <div class="products-page__view-field">
+                            <span>Current Quantity</span>
+                            <strong>
+                                {{ selectedProduct.quantity }} {{ selectedProduct.unit }}
+                            </strong>
+                        </div>
+
+                        <div class="products-page__view-field">
+                            <span>Minimum Stock</span>
+                            <strong>
+                                {{ selectedProduct.minimumStock }} {{ selectedProduct.unit }}
+                            </strong>
+                        </div>
+
+                        <div class="products-page__view-field">
+                            <span>Status</span>
+                            <strong
+                                class="products-table__status"
+                                [class.products-table__status--active]="selectedProduct.status === 'active'"
+                                [class.products-table__status--inactive]="selectedProduct.status === 'inactive'">
+                                {{ selectedProduct.status }}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <div class="products-page__view-description">
+                        <span>Description</span>
+                        <p>
+                            {{ selectedProduct.description || 'No description provided.' }}
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="products-page__view-footer">
+                    <button
+                        type="button"
+                        class="products-page__pagination-button"
+                        (click)="closeViewProduct()">
+                        Close
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    }
+
+    <!-- Deactivate Product Confirmation Modal -->
+    @if (showDeactivateConfirm && productToDeactivate) {
+        <div
+            class="products-page__modal-backdrop"
+            (click)="closeDeactivateConfirm()">
+
+            <div
+                class="products-page__modal products-page__deactivate-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="deactivate-product-title"
+                (click)="$event.stopPropagation()">
+
+                <div class="products-page__deactivate-content">
+
+                    <div class="products-page__deactivate-icon">
+                        !
+                    </div>
+
+                    <h2 id="deactivate-product-title">
+                        Deactivate Product?
+                    </h2>
+
+                    <p>
+                        Are you sure you want to deactivate
+                        <strong>{{ productToDeactivate.name }}</strong>?
+                    </p>
+
+                    <p>
+                        This product will no longer be active, but its
+                        information will remain saved in your inventory.
+                    </p>
+
+                    @if (deactivateErrorMessage) {
+                        <div class="products-page__error">
+                            {{ deactivateErrorMessage }}
+                        </div>
+                    }
+
+                    <div class="products-page__deactivate-actions">
+                        <button
+                            type="button"
+                            class="products-page__deactivate-cancel"
+                            [disabled]="isDeactivating"
+                            (click)="closeDeactivateConfirm()">
+                            Cancel
+                        </button>
+
+                        <button
+                            type="button"
+                            class="products-page__deactivate-button"
+                            [disabled]="isDeactivating"
+                            (click)="deactivateProduct()">
+                            {{ isDeactivating ? 'Deactivating...' : 'Deactivate Product' }}
+                        </button>
+                    </div>
+
+                </div>
+            </div>
         </div>
     }
 

@@ -1,3 +1,4 @@
+
 import mongoose, { Document, Model, Schema } from 'mongoose';
 
 export interface IProduct extends Document {
@@ -13,6 +14,7 @@ export interface IProduct extends Document {
     quantity: number;
     minimumStock: number;
     image?: string;
+    imagePublicId?: string;
     status: 'active' | 'inactive';
     business: mongoose.Types.ObjectId;
     createdAt: Date;
@@ -111,6 +113,11 @@ const productSchema = new Schema<IProduct>(
             trim: true
         },
 
+        imagePublicId: {
+            type: String,
+            trim: true
+        },
+
         status: {
             type: String,
             enum: ['active', 'inactive'],
@@ -142,7 +149,7 @@ productSchema.index(
     {
         unique: true,
         partialFilterExpression: {
-        barcode: { $type: 'string' }
+            barcode: { $type: 'string' }
         }
     }
 );

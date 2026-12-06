@@ -58,7 +58,12 @@ export const authenticateToken = async (
         }
 
         userId = decoded.sub;
-    } catch {
+    } catch (error) {
+        console.error(
+            'JWT verification failed:',
+            error instanceof Error ? error.name : 'Unknown error'
+        );
+
         res.status(401).json({
             success: false,
             message: 'Invalid or expired authentication token'

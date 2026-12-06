@@ -83,12 +83,21 @@
 }
 // Active navigation state
 .sidebar__link--active {
-    background: rgba(37, 99, 235, 0.1);
-    color: $color-primary;
+    background: $color-primary;
+    color: $color-surface;
     font-weight: $font-weight-semibold;
 
     mat-icon {
-        color: $color-primary;
+        color: $color-surface;
+    }
+
+    &:hover {
+        background: $color-primary-hover;
+        color: $color-surface;
+
+        mat-icon {
+            color: $color-surface;
+        }
     }
 }
 

@@ -1,0 +1,296 @@
+
+<div class="add-product">
+
+    <div class="add-product__header">
+        <div>
+            <h2>{{ mode === 'edit' ? 'Edit Product' : 'Add New Product' }}</h2>
+            <p>
+                {{ mode === 'edit'
+                    ? 'Update the information for this product.'
+                    : 'Enter the details of the product you want to add.' }}
+            </p>
+        </div>
+
+        <button
+            type="button"
+            class="add-product__close"
+            (click)="onClose()"
+            aria-label="Close form">
+            &times;
+        </button>
+    </div>
+
+    <form [formGroup]="productForm" (ngSubmit)="onSubmit()">
+
+        <!-- Basic Information -->
+        <section class="add-product__section">
+            <h3>Basic Information</h3>
+
+            <div class="add-product__grid">
+
+                <div class="form-field">
+                    <label for="name">Product Name *</label>
+                    <input
+                        id="name"
+                        type="text"
+                        formControlName="name"
+                        placeholder="e.g. Wireless Mouse">
+
+                    @if (productForm.get('name')?.touched && productForm.get('name')?.hasError('required')) {
+                        <small class="form-field__error">
+                            Product name is required.
+                        </small>
+                    } @else if (productForm.get('name')?.touched && productForm.get('name')?.hasError('pattern')) {
+                        <small class="form-field__error">
+                            Product name cannot contain only spaces.
+                        </small>
+                    } @else if (productForm.get('name')?.touched && productForm.get('name')?.hasError('maxlength')) {
+                        <small class="form-field__error">
+                            Product name cannot exceed 100 characters.
+                        </small>
+                    }
+                </div>
+
+                <div class="form-field">
+                    <label for="sku">SKU *</label>
+                    <input
+                        id="sku"
+                        type="text"
+                        formControlName="sku"
+                        placeholder="e.g. SM-MOUSE-001">
+
+                    @if (skuErrorMessage) {
+                        <small class="form-field__error">
+                            {{ skuErrorMessage }}
+                        </small>
+                    } @else if (productForm.get('sku')?.touched && productForm.get('sku')?.hasError('required')) {
+                        <small class="form-field__error">
+                            SKU is required.
+                        </small>
+                    } @else if (productForm.get('sku')?.touched && productForm.get('sku')?.hasError('pattern')) {
+                        <small class="form-field__error">
+                            SKU cannot contain only spaces.
+                        </small>
+                    } @else if (productForm.get('sku')?.touched && productForm.get('sku')?.hasError('maxlength')) {
+                        <small class="form-field__error">
+                            SKU cannot exceed 50 characters.
+                        </small>
+                    }
+                </div>
+
+                <div class="form-field">
+                    <label for="barcode">Barcode</label>
+                    <input
+                        id="barcode"
+                        type="text"
+                        formControlName="barcode"
+                        placeholder="Enter product barcode">
+
+                    @if (barcodeErrorMessage) {
+                        <small class="form-field__error">
+                            {{ barcodeErrorMessage }}
+                        </small>
+                    }
+                </div>
+
+                <div class="form-field">
+                    <label for="category">Category *</label>
+                    <input
+                        id="category"
+                        type="text"
+                        formControlName="category"
+                        placeholder="e.g. Electronics">
+
+                    @if (productForm.get('category')?.touched && productForm.get('category')?.hasError('required')) {
+                        <small class="form-field__error">
+                            Category is required.
+                        </small>
+                    } @else if (productForm.get('category')?.touched && productForm.get('category')?.hasError('pattern')) {
+                        <small class="form-field__error">
+                            Category cannot contain only spaces.
+                        </small>
+                    }
+                </div>
+
+                <div class="form-field">
+                    <label for="brand">Brand</label>
+                    <input
+                        id="brand"
+                        type="text"
+                        formControlName="brand"
+                        placeholder="Enter brand name">
+
+                    @if (productForm.get('brand')?.touched && productForm.get('brand')?.hasError('maxlength')) {
+                        <small class="form-field__error">
+                            Brand cannot exceed 100 characters.
+                        </small>
+                    }
+                </div>
+
+                <div class="form-field">
+                    <label for="unit">Unit *</label>
+                    <select id="unit" formControlName="unit">
+                        <option value="piece">Piece</option>
+                        <option value="box">Box</option>
+                        <option value="pack">Pack</option>
+                        <option value="pair">Pair</option>
+                        <option value="kg">Kilogram (kg)</option>
+                        <option value="g">Gram (g)</option>
+                        <option value="litre">Litre</option>
+                        <option value="ml">Millilitre (ml)</option>
+                        <option value="metre">Metre</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="form-field form-field--full">
+                <label for="description">Description</label>
+                <textarea
+                    id="description"
+                    formControlName="description"
+                    rows="3"
+                    placeholder="Enter a short product description">
+                </textarea>
+
+                @if (productForm.get('description')?.touched && productForm.get('description')?.hasError('maxlength')) {
+                    <small class="form-field__error">
+                        Description cannot exceed 2,000 characters.
+                    </small>
+                }
+            </div>
+        </section>
+
+        <!-- Pricing Information -->
+        <section class="add-product__section">
+            <h3>Pricing Information</h3>
+
+            <div class="add-product__grid">
+
+                <div class="form-field">
+                    <label for="costPrice">Cost Price (€) *</label>
+                    <input
+                        id="costPrice"
+                        type="number"
+                        formControlName="costPrice"
+                        min="0"
+                        step="0.01">
+
+                    @if (productForm.get('costPrice')?.touched && productForm.get('costPrice')?.hasError('required')) {
+                        <small class="form-field__error">
+                            Cost price is required.
+                        </small>
+                    } @else if (productForm.get('costPrice')?.touched && productForm.get('costPrice')?.hasError('min')) {
+                        <small class="form-field__error">
+                            Cost price cannot be negative.
+                        </small>
+                    }
+                </div>
+
+                <div class="form-field">
+                    <label for="sellingPrice">Selling Price (€) *</label>
+                    <input
+                        id="sellingPrice"
+                        type="number"
+                        formControlName="sellingPrice"
+                        min="0"
+                        step="0.01">
+
+                        @if (productForm.get('sellingPrice')?.touched && productForm.get('sellingPrice')?.hasError('required')) {
+                        <small class="form-field__error">
+                            Selling price is required.
+                        </small>
+                        } @else if (productForm.get('sellingPrice')?.touched && productForm.get('sellingPrice')?.hasError('min')) {
+                            <small class="form-field__error">
+                                Selling price cannot be negative.
+                            </small>
+                        } @else if (priceErrorMessage) {
+                            <small class="form-field__error">
+                                {{ priceErrorMessage }}
+                            </small>
+                        }
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Inventory Information -->
+        <section class="add-product__section">
+            <h3>Inventory Information</h3>
+
+            <div class="add-product__grid">
+
+                <div class="form-field">
+                    <label for="quantity">Initial Quantity *</label>
+                    <input
+                        id="quantity"
+                        type="number"
+                        formControlName="quantity"
+                        min="0"
+                        step="1">
+
+                    @if (productForm.get('quantity')?.touched && productForm.get('quantity')?.hasError('required')) {
+                        <small class="form-field__error">
+                            Initial quantity is required.
+                        </small>
+                    } @else if (productForm.get('quantity')?.touched && productForm.get('quantity')?.hasError('min')) {
+                        <small class="form-field__error">
+                            Quantity cannot be negative.
+                        </small>
+                    }
+                </div>
+
+                <div class="form-field">
+                    <label for="minimumStock">Minimum Stock Level *</label>
+                    <input
+                        id="minimumStock"
+                        type="number"
+                        formControlName="minimumStock"
+                        min="0"
+                        step="1">
+
+                    @if (productForm.get('minimumStock')?.touched && productForm.get('minimumStock')?.hasError('required')) {
+                        <small class="form-field__error">
+                            Minimum stock level is required.
+                        </small>
+                    } @else if (productForm.get('minimumStock')?.touched && productForm.get('minimumStock')?.hasError('min')) {
+                        <small class="form-field__error">
+                            Minimum stock cannot be negative.
+                        </small>
+                    }
+                </div>
+
+            </div>
+        </section>
+
+        @if (errorMessage) {
+            <div class="add-product__error">
+                {{ errorMessage }}
+            </div>
+        }
+
+        <!-- Form Actions -->
+        <div class="add-product__actions">
+            <button
+                type="button"
+                class="add-product__cancel"
+                (click)="onClose()">
+                Cancel
+            </button>
+
+            <button
+                type="submit"
+                class="add-product__submit"
+                [disabled]="isSubmitting">
+                {{
+                    isSubmitting
+                        ? (mode === 'edit' ? 'Updating...' : 'Saving...')
+                        : (mode === 'edit' ? 'Update Product' : 'Save Product')
+                }}
+            </button>
+        </div>
+
+    </form>
+
+</div>

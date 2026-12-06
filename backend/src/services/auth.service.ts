@@ -1,3 +1,4 @@
+
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
@@ -33,7 +34,10 @@ const createToken = (userId: string): string => {
     return jwt.sign(
         { sub: userId },
         secret,
-        { expiresIn: '1h' }
+        {
+            algorithm: 'HS256',
+            expiresIn: '1h'
+        }
     );
 };
 
@@ -43,6 +47,7 @@ export const registerUser = async (
     const name = input.name.trim();
     const businessName = input.businessName.trim();
     const email = input.email.trim().toLowerCase();
+
     const existingUser = await User.findOne({ email });
 
     if (existingUser) {
@@ -51,6 +56,7 @@ export const registerUser = async (
 
     const hashedPassword = await bcrypt.hash(input.password, 12);
     const session = await mongoose.startSession();
+
     let result: AuthResult | null = null;
 
     try {
@@ -75,19 +81,20 @@ export const registerUser = async (
 
             await business.save({ session });
             await user.save({ session });
+
             const token = createToken(user.id);
 
-        result = {
-            user: {
-                id: user.id,
-                name: user.name,
-                email: user.email,
-                role: user.role,
-                businessId: business.id
-            },
-            token
-        };
-    });
+            result = {
+                user: {
+                    id: user.id,
+                    name: user.name,
+                    email: user.email,
+                    role: user.role,
+                    businessId: business.id
+                },
+                token
+            };
+        });
     } finally {
         await session.endSession();
     }
@@ -95,6 +102,7 @@ export const registerUser = async (
     if (!result) {
         throw new Error('Business registration failed');
     }
+
     return result;
 };
 
@@ -103,6 +111,7 @@ export const authenticateUser = async (
     password: string
 ): Promise<AuthResult> => {
     const email = emailInput.trim().toLowerCase();
+
     const user = await User.findOne({ email }).select('+password');
 
     if (!user || !user.isActive || !user.business) {

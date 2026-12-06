@@ -1,12 +1,60 @@
+
 import type { Response, NextFunction } from 'express';
 import Product from '../models/product.model.js';
 import type { AuthenticatedRequest } from '../types/authenticated-request.js';
+import {
+    uploadImage,
+    deleteImage
+} from '../services/cloudinary.service.js';
 
+const getDuplicateProductMessage = (error: unknown): string | null => {
+    if (typeof error !== 'object' || error === null || !('code' in error)) {
+        return null;
+    }
+
+    const mongoError = error as {
+        code?: number;
+        keyPattern?: Record<string, unknown>;
+        keyValue?: Record<string, unknown>;
+    };
+
+    if (mongoError.code !== 11000) {
+        return null;
+    }
+
+    if (
+        mongoError.keyPattern?.['sku'] !== undefined ||
+        mongoError.keyValue?.['sku'] !== undefined
+    ) {
+        return 'This SKU is already in use. Please enter a different SKU.';
+    }
+
+    if (
+        mongoError.keyPattern?.['barcode'] !== undefined ||
+        mongoError.keyValue?.['barcode'] !== undefined
+    ) {
+        return 'This barcode is already assigned to another product.';
+    }
+
+    return 'A product with this SKU or barcode already exists.';
+};
+
+const safelyDeleteImage = async (publicId: string): Promise<void> => {
+    try {
+        await deleteImage(publicId);
+    } catch (error) {
+        console.error('Cloudinary image deletion failed:', error);
+    }
+};
+
+// Create a new product.
 export const createProduct = async (
     req: AuthenticatedRequest,
     res: Response,
     next: NextFunction
 ): Promise<void> => {
+    let uploadedPublicId: string | null = null;
+
     try {
         const {
             name,
@@ -31,6 +79,17 @@ export const createProduct = async (
             return;
         }
 
+        let imageUrl = image;
+        let imagePublicId: string | undefined;
+
+        if (req.file) {
+            const uploadedImage = await uploadImage(req.file);
+
+            imageUrl = uploadedImage.secure_url;
+            imagePublicId = uploadedImage.public_id;
+            uploadedPublicId = uploadedImage.public_id;
+        }
+
         const product = await Product.create({
             name,
             sku,
@@ -43,7 +102,8 @@ export const createProduct = async (
             sellingPrice,
             quantity,
             minimumStock,
-            image,
+            image: imageUrl,
+            imagePublicId,
             business: req.businessId
         });
 
@@ -53,15 +113,16 @@ export const createProduct = async (
             data: product
         });
     } catch (error) {
-        if (
-            typeof error === 'object' &&
-            error !== null &&
-            'code' in error &&
-            error.code === 11000
-        ) {
+        if (uploadedPublicId) {
+            await safelyDeleteImage(uploadedPublicId);
+        }
+
+        const duplicateMessage = getDuplicateProductMessage(error);
+
+        if (duplicateMessage) {
             res.status(409).json({
                 success: false,
-                message: 'A product with this SKU or barcode already exists'
+                message: duplicateMessage
             });
             return;
         }
@@ -70,6 +131,7 @@ export const createProduct = async (
     }
 };
 
+// Get all products belonging to the authenticated business.
 export const getProducts = async (
     req: AuthenticatedRequest,
     res: Response,
@@ -98,6 +160,7 @@ export const getProducts = async (
     }
 };
 
+// Get a single product.
 export const getProductById = async (
     req: AuthenticatedRequest,
     res: Response,
@@ -134,16 +197,32 @@ export const getProductById = async (
     }
 };
 
+// Update product details and optionally replace its image.
 export const updateProduct = async (
     req: AuthenticatedRequest,
     res: Response,
     next: NextFunction
 ): Promise<void> => {
+    let uploadedPublicId: string | null = null;
+
     try {
         if (!req.businessId) {
             res.status(403).json({
                 success: false,
                 message: 'Business authentication required'
+            });
+            return;
+        }
+
+        const existingProduct = await Product.findOne({
+            _id: req.params.id,
+            business: req.businessId
+        });
+
+        if (!existingProduct) {
+            res.status(404).json({
+                success: false,
+                message: 'Product not found'
             });
             return;
         }
@@ -172,17 +251,107 @@ export const updateProduct = async (
             }
         }
 
+        // Upload a replacement image when a file is provided.
+        if (req.file) {
+            const uploadedImage = await uploadImage(req.file);
+
+            uploadedPublicId = uploadedImage.public_id;
+
+            updates['image'] = uploadedImage.secure_url;
+            updates['imagePublicId'] = uploadedImage.public_id;
+        }
+
+        const updateOperations: Record<string, unknown> = {
+            $set: updates
+        };
+
+        // Clear the old Cloudinary public ID when the image URL
+        // is changed directly instead of uploading a new file.
+        if (
+            Object.prototype.hasOwnProperty.call(req.body, 'image') &&
+            !req.file
+        ) {
+            updateOperations['$unset'] = {
+                imagePublicId: 1
+            };
+        }
+
         const product = await Product.findOneAndUpdate(
             {
                 _id: req.params.id,
                 business: req.businessId
             },
-            { $set: updates },
+            updateOperations,
             {
                 new: true,
                 runValidators: true
             }
         );
+
+        if (!product) {
+            if (uploadedPublicId) {
+                await safelyDeleteImage(uploadedPublicId);
+            }
+
+            res.status(404).json({
+                success: false,
+                message: 'Product not found'
+            });
+            return;
+        }
+
+        // Delete the previous image only after the database update succeeds.
+        if (req.file || Object.prototype.hasOwnProperty.call(req.body, 'image')) {
+            const oldPublicId = existingProduct.imagePublicId;
+
+            if (oldPublicId && oldPublicId !== uploadedPublicId) {
+                await safelyDeleteImage(oldPublicId);
+            }
+        }
+
+        res.status(200).json({
+            success: true,
+            message: 'Product updated successfully',
+            data: product
+        });
+    } catch (error) {
+        if (uploadedPublicId) {
+            await safelyDeleteImage(uploadedPublicId);
+        }
+
+        const duplicateMessage = getDuplicateProductMessage(error);
+
+        if (duplicateMessage) {
+            res.status(409).json({
+                success: false,
+                message: duplicateMessage
+            });
+            return;
+        }
+
+        next(error);
+    }
+};
+
+// Remove a product image.
+export const removeProductImage = async (
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+): Promise<void> => {
+    try {
+        if (!req.businessId) {
+            res.status(403).json({
+                success: false,
+                message: 'Business authentication required'
+            });
+            return;
+        }
+
+        const product = await Product.findOne({
+            _id: req.params.id,
+            business: req.businessId
+        });
 
         if (!product) {
             res.status(404).json({
@@ -192,29 +361,28 @@ export const updateProduct = async (
             return;
         }
 
+        const oldPublicId = product.imagePublicId;
+
+        product.image = undefined;
+        product.imagePublicId = undefined;
+
+        await product.save();
+
+        if (oldPublicId) {
+            await safelyDeleteImage(oldPublicId);
+        }
+
         res.status(200).json({
             success: true,
-            message: 'Product updated successfully',
+            message: 'Product image removed successfully',
             data: product
         });
     } catch (error) {
-        if (
-            typeof error === 'object' &&
-            error !== null &&
-            'code' in error &&
-            error.code === 11000
-        ) {
-            res.status(409).json({
-                success: false,
-                message: 'A product with this SKU or barcode already exists'
-            });
-            return;
-        }
-
         next(error);
     }
 };
 
+// Deactivate a product.
 export const deactivateProduct = async (
     req: AuthenticatedRequest,
     res: Response,
@@ -252,6 +420,51 @@ export const deactivateProduct = async (
         res.status(200).json({
             success: true,
             message: 'Product deactivated successfully',
+            data: product
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Reactivate a product.
+export const reactivateProduct = async (
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+): Promise<void> => {
+    try {
+        if (!req.businessId) {
+            res.status(403).json({
+                success: false,
+                message: 'Business authentication required'
+            });
+            return;
+        }
+
+        const product = await Product.findOneAndUpdate(
+            {
+                _id: req.params.id,
+                business: req.businessId
+            },
+            { $set: { status: 'active' } },
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        if (!product) {
+            res.status(404).json({
+                success: false,
+                message: 'Product not found'
+            });
+            return;
+        }
+
+        res.status(200).json({
+            success: true,
+            message: 'Product reactivated successfully',
             data: product
         });
     } catch (error) {

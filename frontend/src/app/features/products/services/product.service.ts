@@ -43,4 +43,11 @@ export class ProductService {
             {}
         );
     }
+
+    reactivateProduct(id: string): Observable<ProductResponse> {
+    return this.http.patch<ProductResponse>(
+        `${this.apiUrl}/${id}/reactivate`,
+            {}
+        );
+    }
 }

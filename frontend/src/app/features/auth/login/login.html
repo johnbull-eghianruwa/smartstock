@@ -1,32 +1,33 @@
+
 <div class="login-page">
 
     <div class="login-card">
 
-<!=============== Brand ===============>
+        <!-- Brand -->
         <div class="login-brand">
             <div class="login-brand__logo">SS</div>
+
             <span class="login-brand__name">
                 SmartStock
             </span>
         </div>
 
-<!=============== Heading ==============>
+        <!-- Heading -->
         <div class="login-header">
             <h1>Welcome back</h1>
+
             <p>
                 Sign in to your SmartStock account
             </p>
         </div>
 
-<!=============== Login form =============>
+        <!-- Login Form -->
         <form
             class="login-form"
             [formGroup]="loginForm"
-            (ngSubmit)="onSubmit()"
+            (ngSubmit)="onSubmit()">
 
-        >
-
-<!=============== Email ===============>
+            <!-- Email -->
             <div class="form-field">
                 <label for="email">
                     Email address
@@ -37,13 +38,14 @@
                     type="email"
                     formControlName="email"
                     placeholder="Enter your email"
-                    autocomplete="email"
-                />
+                    autocomplete="email">
+
                 @if (loginForm.controls.email.touched && loginForm.controls.email.hasError('required')) {
                     <small class="form-error">
                         Email address is required.
                     </small>
                 }
+
                 @if (loginForm.controls.email.touched && loginForm.controls.email.hasError('email')) {
                     <small class="form-error">
                         Please enter a valid email address.
@@ -51,7 +53,7 @@
                 }
             </div>
 
-<!=============== Password ===============>
+            <!-- Password -->
             <div class="form-field">
 
                 <label for="password">
@@ -65,18 +67,18 @@
                         [type]="passwordVisible ? 'text' : 'password'"
                         formControlName="password"
                         placeholder="Enter your password"
-                        autocomplete="current-password"
-                    />
+                        autocomplete="current-password">
 
                     <button
                         type="button"
                         class="password-toggle"
                         (click)="togglePasswordVisibility()"
-                        [attr.aria-label]="passwordVisible ? 'Hide password' : 'Show password'"
-                    >
+                        [attr.aria-label]="passwordVisible ? 'Hide password' : 'Show password'">
+
                         <mat-icon>
                             {{ passwordVisible ? 'visibility_off' : 'visibility' }}
                         </mat-icon>
+
                     </button>
 
                 </div>
@@ -100,31 +102,34 @@
                 }
 
             </div>
-            
-<!=============== Forgot password ===============>
+
+            <!-- Forgot Password -->
             <div class="login-options">
                 <a routerLink="/forgot-password">
                     Forgot password?
                 </a>
             </div>
 
-<!=============== Submit button ===============>
-		@if (serverError) {
- 			 <div class="server-error" role="alert">
-    				{{ serverError }}
- 		 	</div>
-		}
+            <!-- Server Error -->
+            @if (serverError) {
+                <div class="server-error" role="alert">
+                    {{ serverError }}
+                </div>
+            }
+
+            <!-- Submit Button -->
             <button
-  type="submit"
-  class="login-button"
-  [disabled]="loginForm.invalid || isSubmitting"
->
-  {{ isSubmitting ? 'Signing in...' : 'Sign in' }}
-</button>
+                type="submit"
+                class="login-button"
+                [disabled]="loginForm.invalid || isSubmitting">
+
+                {{ isSubmitting ? 'Signing in...' : 'Sign in' }}
+
+            </button>
 
         </form>
 
-<!=============== Register ===============>
+        <!-- Register -->
         <div class="login-footer">
             <span>Don't have an account?</span>
 

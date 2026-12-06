@@ -1,0 +1,186 @@
+@use '../../../../../styles/variables' as *;
+@use '../../../../../styles/typography' as *;
+:host {
+    display: block;
+    width: 100%;
+}
+
+.add-product {
+    width: 100%;
+    padding: $spacing-xl;
+    background: $color-surface;
+    border-radius: $radius-lg;
+}
+
+.add-product__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $spacing-md;
+    margin-bottom: $spacing-xl;
+
+    h2 {
+        margin: 0;
+        color: $color-text-primary;
+        font-size: $font-size-xl;
+        font-weight: $font-weight-semibold;
+    }
+
+    p {
+        margin: $spacing-xs 0 0;
+        color: $color-text-secondary;
+        font-size: $font-size-sm;
+    }
+}
+
+.add-product__close {
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: $radius-md;
+    background: $color-background;
+    color: $color-text-secondary;
+    font-size: 24px;
+    cursor: pointer;
+
+    &:hover {
+        background: $color-border;
+        color: $color-text-primary;
+    }
+}
+
+.add-product__section {
+    padding: $spacing-lg 0;
+    border-bottom: 1px solid $color-border;
+
+    h3 {
+        margin: 0 0 $spacing-lg;
+        color: $color-text-primary;
+        font-size: $font-size-md;
+        font-weight: $font-weight-semibold;
+    }
+}
+
+.add-product__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $spacing-lg;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+    min-width: 0;
+
+    label {
+        color: $color-text-primary;
+        font-size: $font-size-sm;
+        font-weight: $font-weight-medium;
+    }
+
+    input,
+    select,
+    textarea {
+        width: 100%;
+        min-height: 42px;
+        padding: $spacing-sm $spacing-md;
+        border: 1px solid $color-border;
+        border-radius: $radius-md;
+        outline: none;
+        background: $color-surface;
+        color: $color-text-primary;
+        font-family: inherit;
+        font-size: $font-size-sm;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+        &:focus {
+            border-color: $color-primary;
+            box-shadow: 0 0 0 3px rgb(37 99 235 / 10%);
+        }
+    }
+
+    textarea {
+        min-height: 90px;
+        resize: vertical;
+    }
+}
+
+.form-field--full {
+    margin-top: $spacing-lg;
+}
+
+.form-field__error {
+    color: #DC2626;
+    font-size: $font-size-xs;
+}
+
+.add-product__error {
+    margin-top: $spacing-lg;
+    padding: $spacing-md;
+    border: 1px solid #FECACA;
+    border-radius: $radius-md;
+    background: #FEF2F2;
+    color: #B91C1C;
+    font-size: $font-size-sm;
+}
+
+.add-product__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: $spacing-md;
+    padding-top: $spacing-xl;
+}
+
+.add-product__cancel,
+.add-product__submit {
+    min-height: 42px;
+    padding: $spacing-sm $spacing-xl;
+    border-radius: $radius-md;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    cursor: pointer;
+}
+
+.add-product__cancel {
+    border: 1px solid $color-border;
+    background: $color-surface;
+    color: $color-text-primary;
+
+    &:hover {
+        background: $color-background;
+    }
+}
+
+.add-product__submit {
+    border: none;
+    background: $color-primary;
+    color: $color-surface;
+
+    &:hover {
+        background: $color-primary-hover;
+    }
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+}
+
+@media (max-width: 600px) {
+    .add-product {
+        padding: $spacing-md;
+    }
+
+    .add-product__grid {
+        grid-template-columns: 1fr;
+    }
+
+    .add-product__actions {
+        flex-direction: column-reverse;
+
+        button {
+            width: 100%;
+        }
+    }
+}
